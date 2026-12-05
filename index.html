@@ -309,7 +309,7 @@ function renderResult(){
     '</div>'+
     '<div class="diag"><b>한 줄 체크 · '+weak.n+' 보완 필요</b><br>'+WEAK[weak.k]+'</div>'+
     '<div class="stack">'+
-      (SHOW_CONTACT?'<a class="btn" href="'+encodeURI(CONTACT_URL)+'">네이밍·로고·홈페이지 신청하기</a>':'')+
+      (SHOW_CONTACT?'<a class="btn" href="'+encodeURI(CONTACT_URL)+'">네이밍 신청하기</a>':'')+
       (SHOW_SHARE?'<button class="btn ghost" id="b-share">결과 공유하기</button>':'')+
       '<button class="btn'+((SHOW_CONTACT||SHOW_SHARE)?' ghost':'')+'" id="b-again">다시 체크하기</button>'+
     '</div>'+
@@ -321,12 +321,12 @@ function renderResult(){
 
 function toast(msg){
   var t=$("toast"); t.textContent=msg; t.classList.add("on");
-  setTimeout(function(){t.classList.remove("on")},1800);
+  setTimeout(function(){t.classList.remove("on")},3000);
 }
 
 function copyText(full){
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(full).then(function(){toast("결과가 복사됐다")},function(){legacyCopy(full)});
+    navigator.clipboard.writeText(full).then(function(){showCopied(full,true)},function(){legacyCopy(full)});
   }else{
     legacyCopy(full);
   }
@@ -334,9 +334,29 @@ function copyText(full){
 function legacyCopy(full){
   var ta=document.createElement("textarea"); ta.value=full; ta.style.position="fixed"; ta.style.opacity="0";
   document.body.appendChild(ta); ta.select();
-  try{ document.execCommand("copy"); toast("결과가 복사됐다"); }
-  catch(e){ toast("복사에 실패했다"); }
+  var ok=false;
+  try{ ok=document.execCommand("copy"); }catch(e){}
   document.body.removeChild(ta);
+  showCopied(full,ok);
+}
+/* 복사한 내용을 공유 버튼 아래에 보여준다 */
+function showCopied(full,ok){
+  var btn=$("b-share"); if(!btn) return;
+  var box=$("copied");
+  if(!box){
+    box=document.createElement("div"); box.id="copied"; box.className="diag";
+    box.setAttribute("role","status"); box.style.margin="0";
+    btn.parentNode.insertBefore(box,btn.nextSibling);
+  }
+  var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  box.innerHTML="<b></b><div></div>";
+  box.firstChild.style.whiteSpace="pre-line";
+  box.firstChild.textContent=ok
+    ? "자동 복사됐어요.\n카톡이나 이메일에 붙여넣기"+(mobile?"":"(Ctrl+V)")+" 하세요."
+    : "자동 복사에 실패했어요.\n아래 내용을 직접 복사해 주세요.";
+  box.lastChild.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px";
+  box.lastChild.textContent=full;
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 function share(T,top,second,weak,b){
@@ -345,7 +365,8 @@ function share(T,top,second,weak,b){
            "1분 브랜드체크 · "+BRAND_NAME;
   var url=location.href.split("#")[0];
   var full=text+"\n"+url;
-  if(navigator.share){
+  var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(isMobile && navigator.share){
     navigator.share({title:"1분 브랜드체크", text:text, url:url}).catch(function(e){
       /* 사용자가 공유창을 닫은 경우는 무시, 그 외(iframe 권한 등)는 복사로 대체 */
       if(e&&e.name==="AbortError") return;
