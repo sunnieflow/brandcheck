@@ -424,12 +424,12 @@ function renderResult(){
 
 function toast(msg){
   var t=$("toast"); t.textContent=msg; t.classList.add("on");
-  setTimeout(function(){t.classList.remove("on")},1800);
+  setTimeout(function(){t.classList.remove("on")},3800);
 }
 
 function copyText(full){
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(full).then(function(){toast("결과가 복사됐어요. 카톡에 붙여넣으세요")},function(){legacyCopy(full)});
+    navigator.clipboard.writeText(full).then(function(){toast("복사됐어요. 카톡 대화창에 붙여넣기(Ctrl+V) 해 보세요.")},function(){legacyCopy(full)});
   }else{
     legacyCopy(full);
   }
@@ -440,7 +440,7 @@ function legacyCopy(full){
   var ok=false;
   try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
   document.body.removeChild(ta);
-  if(ok) toast("결과가 복사됐어요. 카톡에 붙여넣으세요");
+  if(ok) toast("복사됐어요. 카톡 대화창에 붙여넣기(Ctrl+V) 해 보세요.");
   else manualCopy(full);
 }
 
@@ -449,7 +449,7 @@ function manualCopy(full){
   var host=$("s-result"), old=$("manual"); if(old) old.remove();
   var box=document.createElement("div"); box.className="eval"; box.id="manual";
   var msg=document.createElement("p"); msg.className="note"; msg.style.marginTop="0";
-  msg.textContent="복사에 실패했어요. 아래 글을 선택해서 복사해 주세요.";
+  msg.textContent="복사에 실패했어요. 아래 글을 선택해서 복사한 뒤 카톡 대화창에 붙여넣어 주세요.";
   var ta=document.createElement("textarea"); ta.className="nameinp"; ta.id="manual-ta"; ta.readOnly=true; ta.rows=5; ta.style.resize="none"; ta.value=full;
   box.appendChild(msg); box.appendChild(ta); host.appendChild(box);
   box.scrollIntoView({behavior:"smooth",block:"center"});
