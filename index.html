@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0b0d">
-<!-- 링크 미리보기: 페이지를 올린 뒤 아래 og:url 과 og:image 를 실제 주소(https://로 시작)로 바꿔 주세요 -->
+<!-- 링크 미리보기 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="일문일도네이밍">
 <meta property="og:title" content="1분 브랜드체크 | 일문일도네이밍">
@@ -50,6 +50,21 @@ p{margin:0 0 12px}
 .note{font-size:13px;color:var(--sub);margin-top:12px}
 .stack{display:grid;gap:10px;margin-top:14px}
 .hide{display:none}
+.nameinp{width:100%;background:var(--card2);border:1.5px solid #5a5a66;border-radius:12px;padding:14px 16px;font-size:16px;color:var(--ink);font-family:inherit;margin-top:8px}
+.nameinp:focus{border-color:var(--accent);outline:none}
+.nameinp::placeholder{color:#8a8a95}
+.eval{border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0 8px;background:var(--card2)}
+.eval h3{margin:0 0 6px;font-size:17px}
+.eval .it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+.eval .it div b{display:block;font-size:13px;color:#c4b5fd;font-weight:700}
+.lv{flex:none;font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;line-height:18px;border:1px solid;margin-top:2px}
+.lv.g{color:#4ade80;border-color:#2f7a4d;background:rgba(74,222,128,.1)}
+.lv.m{color:#fbbf24;border-color:#8a6a1a;background:rgba(251,191,36,.1)}
+.lv.w{color:#f87171;border-color:#8a3a3a;background:rgba(248,113,113,.1)}
+.eval .sum{margin:10px 0 6px;font-size:15px;font-weight:700}
+.eval ol{margin:6px 0 0;padding-left:20px;font-size:14.5px}
+.eval ol li{margin-bottom:4px}
+.eval .q{font-size:13px;color:#c4b5fd;font-weight:700;margin-top:12px}
 .back{background:none;border:0;color:var(--sub);font-size:14px;font-family:inherit;cursor:pointer;padding:6px 0;margin:0 0 6px}
 .back:hover,.back:focus-visible{color:var(--ink);outline:none}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#f4f4f5;color:#0b0b0d;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -64,8 +79,10 @@ p{margin:0 0 12px}
   <section id="s-start" class="card">
     <div class="emoji">🔍</div>
     <h1>1분 브랜드체크</h1>
-    <p class="sub">우리 브랜드는 어떤 성격일까? 7가지 질문에 답하면 성격 유형, 강점, 그리고 가장 먼저 채워야 할 부분까지 알려준다.</p>
-    <p style="font-weight:700;margin-top:20px">어떤 일을 하고 있는가?</p>
+    <p class="sub">우리 브랜드는 어떤 성격일까? 7가지 질문에 답하면 성격 유형, 강점, 그리고 가장 먼저 채워야 할 부분까지 알려준다. 이미 정한 이름이 있다면 간단한 점검도 함께 해준다.</p>
+    <p style="font-weight:700;margin-top:20px;margin-bottom:0">이미 정한 브랜드 이름이 있다면 입력해 보자 <span class="sub" style="font-weight:400">(선택)</span></p>
+    <input class="nameinp" id="name" type="text" maxlength="20" placeholder="예: 온기카페" autocomplete="off">
+    <p style="font-weight:700;margin-top:22px">어떤 일을 하고 있는가?</p>
     <div class="grid" id="biz-grid"></div>
     <p class="note">입력한 내용은 저장되거나 전송되지 않는다.</p>
   </section>
@@ -86,13 +103,12 @@ p{margin:0 0 12px}
 
 <script>
 /* ===== 설정: 상담 버튼이 이동할 주소를 바꿔 주세요 ===== */
-var SITE = "https://headline114.com";
-var CONTACT_URL = SITE + "/";   // 카톡 채널을 만들면 채널 주소로 바꾸세요
+var CONTACT_URL = "#contact";   // 예: "https://사이트주소/contact"
 var BRAND_NAME  = "일문일도네이밍";
 
 /* 버튼 켜고 끄기: 사업 시작 후에 false 를 true 로 바꾸면 버튼이 다시 나타납니다 */
-var SHOW_CONTACT = true;   // "이 결과로 ... 상담받기" 버튼
-var SHOW_SHARE   = true;   // "결과 공유하기" 버튼
+var SHOW_CONTACT = false;   // "이 결과로 ... 상담받기" 버튼
+var SHOW_SHARE   = false;   // "결과 공유하기" 버튼
 /* ======================================================= */
 
 /* 조사 자동 선택: 마지막 글자 받침 유무로 이/가, 을/를 결정 */
@@ -205,7 +221,7 @@ var WEAK = {
   l:"브랜드의 격을 보여주는 요소가 약하다. 이름의 소리, 로고의 여백, 페이지의 톤을 하나의 분위기로 맞춰야 한다."
 };
 
-var state = {biz:null, i:0, sc:{f:0,p:0,u:0,l:0,s:0}, hist:[]};
+var state = {biz:null, name:"", i:0, sc:{f:0,p:0,u:0,l:0,s:0}, hist:[]};
 var $ = function(id){return document.getElementById(id)};
 
 function show(id){
@@ -218,7 +234,7 @@ function show(id){
 Object.keys(BIZ).forEach(function(k){
   var b=document.createElement("button");
   b.className="opt"; b.textContent=BIZ[k].n;
-  b.onclick=function(){ state.biz=k; state.i=0; state.sc={f:0,p:0,u:0,l:0,s:0}; state.hist=[]; renderQ(); show("s-quiz"); };
+  b.onclick=function(){ state.biz=k; state.name=($("name").value||"").trim(); state.i=0; state.sc={f:0,p:0,u:0,l:0,s:0}; state.hist=[]; renderQ(); show("s-quiz"); };
   $("biz-grid").appendChild(b);
 });
 
@@ -290,6 +306,80 @@ function ranked(){
            .sort(function(a,b){return b.v-a.v || a.i-b.i});
 }
 
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
+
+var WORDS = {
+  cafe:["카페","커피","식당","레스토랑","맛집","분식","치킨","피자","베이커리","빵집","주점","밥집","국밥","푸드","키친","다이닝","디저트"],
+  edu:["학원","교육","아카데미","스쿨","과외","교습","영어","수학","국어","코딩","에듀","스터디","클래스"],
+  shop:["샵","숍","쇼핑","스토어","마켓","상점","마트","셀렉트","굿즈"],
+  service:["병원","의원","클리닉","치과","한의원","미용","헤어","네일","피부","뷰티","살롱","스파","센터","케어"],
+  startup:["테크","랩","솔루션","시스템","소프트","플랫폼","컴퍼니","스튜디오","웍스"],
+  etc:[]
+};
+
+var SELFQ = {
+  f:["처음 들은 사람이 한 번에 따라 말할 수 있는가?","이름만 들어도 정감이 가고 부담이 없는가?","같은 동네나 같은 업종에 비슷한 이름이 없는가?"],
+  p:["이름만 듣고 무슨 일을 하는 곳인지 짐작되는가?","전화로 불러 줘도 한 번에 받아 적을 수 있는가?","높은 가격의 서비스에 붙여도 가볍게 들리지 않는가?"],
+  u:["검색하면 우리 브랜드가 맨 앞에 나오는가?","뜻을 설명하지 않아도 발음이 자연스러운가?","유행이 지나도 촌스럽지 않을 이름인가?"],
+  l:["소리 내어 읽었을 때 여운이 남는가?","처음 온 사람이 문턱이 높다고 느끼지 않는가?","로고로 만들었을 때 여백이 살아나는가?"],
+  s:["이름에 담긴 이유를 한 문장으로 말할 수 있는가?","이야기를 모르는 사람이 들어도 어색하지 않은가?","이름 뒤에 상품이나 실력의 근거가 받쳐 주는가?"]
+};
+
+/* 이름 형식 점검: 글자 수, 발음, 표기, 업종 단어, 유형과의 결만 본다 (뜻·상표는 판단하지 않음) */
+function evalName(name,biz,type){
+  var raw=(name||"").trim(); if(!raw) return "";
+  var ch=raw.replace(/\s+/g,""), arr=Array.from(ch), len=arr.length;
+  var hang=arr.filter(function(c){return /[가-힣]/.test(c)});
+  var hasLat=/[A-Za-z]/.test(ch), hasDig=/\d/.test(ch);
+  var onlyHang=hang.length===len;
+  var dbl=0, jong=0;
+  hang.forEach(function(c){
+    var j=(c.charCodeAt(0)-0xAC00)%28;
+    if(j){ jong++; if([3,5,6,9,10,11,12,13,14,15,18].indexOf(j)>=0) dbl++; }
+  });
+  var jr=hang.length?jong/hang.length:0;
+  var hit=null;
+  WORDS[biz].forEach(function(w){ if(!hit && ch.indexOf(w)>=0) hit=w; });
+  var T=TYPES[type], it=[];
+
+  if(len<2) it.push(["길이","w","한 글자라서 검색과 구분이 어렵다."]);
+  else if(len<=4) it.push(["길이","g",len+"글자라서 부르고 기억하기 좋은 길이다."]);
+  else if(len<=6) it.push(["길이","m",len+"글자라서 조금 길다. 줄임말로 불릴 수 있다."]);
+  else it.push(["길이","w",len+"글자라서 길다. 간판과 입소문에 불리할 수 있다."]);
+
+  if(!hang.length) it.push(["발음","m","한글이 없어서 발음은 판단하지 않았다. 읽는 법을 정해 두자."]);
+  else if(dbl>0) it.push(["발음","w","발음이 걸릴 수 있는 겹받침이 있다. 소리 내어 읽어 보자."]);
+  else if(jr>0.6) it.push(["발음","m","받침이 많아 딱딱하게 들릴 수 있다."]);
+  else it.push(["발음","g","발음이 걸리는 겹받침이 없고 받침 비율도 적당해서 부르기 편하다."]);
+
+  if(!hang.length) it.push(["표기","w","영문·숫자만 있어서 전화나 한글 검색으로 전하기 어렵다."]);
+  else if(hasLat||hasDig) it.push(["표기","m","영문·숫자가 섞여 있어서 읽는 방법이 갈릴 수 있다. 읽는 법을 함께 알리자."]);
+  else it.push(["표기","g","한글만 있어서 전화와 검색에 편하다."]);
+
+  if(hit){
+    if(type==="p") it.push(["업종 단어","m","'"+esc(hit)+"'가 들어 있어서 무슨 일을 하는 곳인지 바로 전해진다. 다만 같은 단어를 쓰는 곳이 많아 구분이 어렵다."]);
+    else it.push(["업종 단어","w","'"+esc(hit)+"'가 들어 있어서 설명은 쉽지만 비슷한 이름과 구분되기 어렵다."]);
+  } else it.push(["업종 단어","g","업종 단어가 없어서 고유한 이름이 될 수 있다. 무슨 곳인지는 슬로건이나 간판 문구로 알리자."]);
+
+  var fit;
+  if(type==="f") fit=(onlyHang&&len>=2&&len<=3&&dbl===0)?["g","부드러운 한글 2~3글자라서 "+T.name+"에 어울리는 결이다."]:["m","단골형은 부르기 편한 2~3글자 한글 이름이 어울린다. 지금 이름은 결이 조금 다르다."];
+  else if(type==="p") fit=(hang.length&&len>=2&&len<=5&&dbl===0)?["g","또렷하게 읽혀서 "+T.name+"에 어울리는 결이다."]:["m","전문가형은 또렷하게 읽히는 이름이 어울린다. 읽기에 걸리는 부분이 없는지 확인하자."];
+  else if(type==="u") fit=(len>=2&&len<=3)?["g","짧고 강해서 "+T.name+"에 어울리는 결이다."]:["m","크리에이터형은 2~3글자의 짧고 강한 이름이 어울린다. 지금 이름은 길이가 조금 다르다."];
+  else if(type==="l") fit=(len>=2&&len<=3)?["g","짧고 여백이 있어서 "+T.name+"에 어울리는 결이다."]:["m","프리미엄형은 여백이 느껴지는 짧은 이름이 어울린다. 지금 이름은 길이가 조금 다르다."];
+  else fit=["m","스토리텔러형은 이름에 담긴 이유가 핵심이라 글자만으로는 판단할 수 없다. 아래 질문에 답해 보자."];
+  it.push(["유형과의 결",fit[0],fit[1]]);
+
+  var w=it.filter(function(x){return x[1]==="w"}).length;
+  var sum=w>=2?"주의 항목이 "+w+"개라서 한 번 고쳐 볼 만하다.":(w===1?"대체로 무난하지만 주의 항목 하나는 확인해 보자.":"형식 면에서는 무난하다.");
+  var LV={g:"좋음",m:"보통",w:"주의"};
+
+  return '<div class="eval"><h3>내 이름 점검 · '+esc(raw)+'</h3>'+
+    it.map(function(x){return '<div class="it"><span class="lv '+x[1]+'">'+LV[x[1]]+'</span><div><b>'+x[0]+'</b>'+x[2]+'</div></div>'}).join("")+
+    '<p class="sum">'+sum+'</p>'+
+    '<div class="q">스스로 확인해 볼 질문</div><ol>'+SELFQ[type].map(function(q){return '<li>'+q+'</li>'}).join("")+'</ol>'+
+    '<p class="note">글자 수와 표기 기준으로만 본 점검이다. 이름의 뜻, 어울림, 상표·도메인 중복은 판단하지 않았다.</p></div>';
+}
+
 function renderResult(){
   var r=ranked(), top=r[0], second=r[1], weak=r[r.length-1];
   var T=TYPES[top.k], b=BIZ[state.biz];
@@ -299,6 +389,7 @@ function renderResult(){
     '<h1>'+T.name+'</h1>'+
     '<p class="sub">'+T.desc+'</p>'+
     radarSVG()+
+    evalName(state.name,state.biz,top.k)+
     '<div class="rows">'+
       '<div class="row"><b>보조 성향</b>'+second.n+' 성향이 함께 나타난다. 이 두 가지를 합친 톤이 우리 브랜드다운 목소리다.</div>'+
       '<div class="row"><b>강점</b>'+T.strength+'</div>'+
@@ -309,7 +400,7 @@ function renderResult(){
     '</div>'+
     '<div class="diag"><b>한 줄 체크 · '+weak.n+' 보완 필요</b><br>'+WEAK[weak.k]+'</div>'+
     '<div class="stack">'+
-      (SHOW_CONTACT?'<a class="btn" href="'+encodeURI(CONTACT_URL)+'">네이밍 신청하기</a>':'')+
+      (SHOW_CONTACT?'<a class="btn" href="'+CONTACT_URL+'">이 결과로 이름·슬로건·로고 패키지 상담받기</a>':'')+
       (SHOW_SHARE?'<button class="btn ghost" id="b-share">결과 공유하기</button>':'')+
       '<button class="btn'+((SHOW_CONTACT||SHOW_SHARE)?' ghost':'')+'" id="b-again">다시 체크하기</button>'+
     '</div>'+
@@ -321,12 +412,12 @@ function renderResult(){
 
 function toast(msg){
   var t=$("toast"); t.textContent=msg; t.classList.add("on");
-  setTimeout(function(){t.classList.remove("on")},3000);
+  setTimeout(function(){t.classList.remove("on")},1800);
 }
 
 function copyText(full){
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(full).then(function(){showCopied(full,true)},function(){legacyCopy(full)});
+    navigator.clipboard.writeText(full).then(function(){toast("결과가 복사됐다")},function(){legacyCopy(full)});
   }else{
     legacyCopy(full);
   }
@@ -334,29 +425,9 @@ function copyText(full){
 function legacyCopy(full){
   var ta=document.createElement("textarea"); ta.value=full; ta.style.position="fixed"; ta.style.opacity="0";
   document.body.appendChild(ta); ta.select();
-  var ok=false;
-  try{ ok=document.execCommand("copy"); }catch(e){}
+  try{ document.execCommand("copy"); toast("결과가 복사됐다"); }
+  catch(e){ toast("복사에 실패했다"); }
   document.body.removeChild(ta);
-  showCopied(full,ok);
-}
-/* 복사한 내용을 공유 버튼 아래에 보여준다 */
-function showCopied(full,ok){
-  var btn=$("b-share"); if(!btn) return;
-  var box=$("copied");
-  if(!box){
-    box=document.createElement("div"); box.id="copied"; box.className="diag";
-    box.setAttribute("role","status"); box.style.margin="0";
-    btn.parentNode.insertBefore(box,btn.nextSibling);
-  }
-  var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  box.innerHTML="<b></b><div></div>";
-  box.firstChild.style.whiteSpace="pre-line";
-  box.firstChild.textContent=ok
-    ? "자동 복사됐어요.\n카톡이나 이메일에 붙여넣기"+(mobile?"":"(Ctrl+V)")+" 하세요."
-    : "자동 복사에 실패했어요.\n아래 내용을 직접 복사해 주세요.";
-  box.lastChild.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px";
-  box.lastChild.textContent=full;
-  box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 function share(T,top,second,weak,b){
@@ -365,8 +436,7 @@ function share(T,top,second,weak,b){
            "1분 브랜드체크 · "+BRAND_NAME;
   var url=location.href.split("#")[0];
   var full=text+"\n"+url;
-  var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if(isMobile && navigator.share){
+  if(navigator.share){
     navigator.share({title:"1분 브랜드체크", text:text, url:url}).catch(function(e){
       /* 사용자가 공유창을 닫은 경우는 무시, 그 외(iframe 권한 등)는 복사로 대체 */
       if(e&&e.name==="AbortError") return;
