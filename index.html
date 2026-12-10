@@ -429,7 +429,7 @@ function toast(msg){
 
 function copyText(full){
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(full).then(function(){toast("결과가 복사됐다. 카톡에 붙여넣자")},function(){legacyCopy(full)});
+    navigator.clipboard.writeText(full).then(function(){toast("결과가 복사됐어요. 카톡에 붙여넣으세요")},function(){legacyCopy(full)});
   }else{
     legacyCopy(full);
   }
@@ -437,9 +437,23 @@ function copyText(full){
 function legacyCopy(full){
   var ta=document.createElement("textarea"); ta.value=full; ta.style.position="fixed"; ta.style.opacity="0";
   document.body.appendChild(ta); ta.select();
-  try{ document.execCommand("copy"); toast("결과가 복사됐다. 카톡에 붙여넣자"); }
-  catch(e){ toast("복사에 실패했다"); }
+  var ok=false;
+  try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
   document.body.removeChild(ta);
+  if(ok) toast("결과가 복사됐어요. 카톡에 붙여넣으세요");
+  else manualCopy(full);
+}
+
+/* 복사가 모두 막혔을 때: 결과 글을 화면에 보여 주고 직접 복사하게 한다 */
+function manualCopy(full){
+  var host=$("s-result"), old=$("manual"); if(old) old.remove();
+  var box=document.createElement("div"); box.className="eval"; box.id="manual";
+  var msg=document.createElement("p"); msg.className="note"; msg.style.marginTop="0";
+  msg.textContent="복사에 실패했어요. 아래 글을 선택해서 복사해 주세요.";
+  var ta=document.createElement("textarea"); ta.className="nameinp"; ta.id="manual-ta"; ta.readOnly=true; ta.rows=5; ta.style.resize="none"; ta.value=full;
+  box.appendChild(msg); box.appendChild(ta); host.appendChild(box);
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+  ta.focus(); ta.select();
 }
 
 function share(T,top,second,weak,b){
@@ -448,7 +462,9 @@ function share(T,top,second,weak,b){
            "1분 브랜드 DNA 테스트 · "+BRAND_NAME;
   var url=location.href.split("#")[0];
   var full=text+"\n"+url;
-  if(navigator.share){
+  /* 공유창은 휴대폰·태블릿에서만 쓰고, PC에서는 항상 복사 + 안내 */
+  var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform));
+  if(navigator.share&&mobile){
     navigator.share({title:"1분 브랜드 DNA 테스트", text:text, url:url}).catch(function(e){
       /* 사용자가 공유창을 닫은 경우는 무시, 그 외(iframe 권한 등)는 복사로 대체 */
       if(e&&e.name==="AbortError") return;
